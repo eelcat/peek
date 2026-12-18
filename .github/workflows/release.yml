@@ -1,0 +1,21 @@
+name: release
+
+# v1.2.3 のようなタグを push すると、Apple Silicon と Intel の両方で動く Peek.zip を作って Releases に載せる
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v7
+      - name: Build universal zip
+        run: PEEK_UNIVERSAL=1 bash scripts/build-app.sh --zip
+      - name: Publish release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "$GITHUB_REF_NAME" dist/Peek.zip --title "Peek $GITHUB_REF_NAME" --generate-notes

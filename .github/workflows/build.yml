@@ -1,0 +1,20 @@
+name: build
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  build:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v7
+      - name: Lint
+        run: |
+          plutil -lint scripts/Info.plist
+          bash -n scripts/build-app.sh
+      - name: Build (this runner's CPU)
+        run: bash scripts/build-app.sh
+      - name: Type-check for Intel
+        run: swiftc -typecheck -swift-version 5 -target x86_64-apple-macos14.0 Sources/*.swift
